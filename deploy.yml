@@ -1,0 +1,49 @@
+---
+- name: Deploy url shortener
+  hosts: app
+  become: true
+
+  vars:
+    repo_url: https://github.com/Foister150/F26-devops-final.git
+    app_dir: /opt/url-shortener
+    app_port: 3000
+
+  pre_tasks:
+    - name: Install git and python requests (needed by the docker modules)
+      apt:
+        name:
+          - git
+          - python3-requests
+        state: present
+        update_cache: true
+
+  roles:
+    - geerlingguy.docker
+
+  tasks:
+    - name: Clone or update the repo
+      git:
+        repo: "{{ repo_url }}"
+        dest: "{{ app_dir }}"
+        version: master
+        force: true
+      register: repo
+
+    - name: Build the docker image
+      community.docker.docker_image:
+        name: url-shortener
+        tag: "{{ repo.after[:7] }}"
+        source: build
+        build:
+          path: "{{ app_dir }}"
+
+    - name: Run the container
+      community.docker.docker_container:
+        name: url-shortener
+        image: "url-shortener:{{ repo.after[:7] }}"
+        state: started
+        restart_policy: unless-stopped
+        published_ports:
+          - "{{ app_port }}:3000"
+        env:
+          BASE_URL: "http://{{ public_ip }}:{{ app_port }}"
