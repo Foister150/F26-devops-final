@@ -65,7 +65,8 @@ app.post("/api/shorten", (req, res) => {
 
         return res.status(200).json({
             originalUrl: originalUrl.href,
-            shortUrl: `${BASE_URL}/${existingCode}`
+            shortUrl: `${BASE_URL}/${existingCode}`,
+            existing: true
         });
     } else {
         const code = generateCode(originalUrl.href);
@@ -75,7 +76,8 @@ app.post("/api/shorten", (req, res) => {
 
         res.status(201).json({
             originalUrl: originalUrl.href,
-            shortUrl: `${BASE_URL}/${code}`
+            shortUrl: `${BASE_URL}/${code}`,
+            existing: false
         });
     }
 });
