@@ -46,4 +46,4 @@
         published_ports:
           - "{{ app_port }}:3000"
         env:
-          BASE_URL: "http://{{ public_ip }}:{{ app_port }}"
+          BASE_URL: "http://localhost:{{ app_port }}"
