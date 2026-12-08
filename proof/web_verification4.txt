@@ -1,0 +1,16 @@
+# captured Tue Dec  8 22:52:39 UTC 2026 on final1, container image: url-shortener:2aeb5fd
+
+## Test 4
+root@final1:~# curl -i http://localhost:3000/4efc72
+HTTP/1.1 302 Found
+X-Powered-By: Express
+Location: https://example.com/
+Vary: Accept
+Content-Type: text/plain; charset=utf-8
+Content-Length: 42
+Date: Tue, 08 Dec 2026 22:52:39 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+Found. Redirecting to https://example.com/
+

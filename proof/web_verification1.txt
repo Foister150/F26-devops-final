@@ -1,0 +1,161 @@
+root@final1:~# curl -i http://localhost:3000/
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Accept-Ranges: bytes
+Cache-Control: public, max-age=0
+Last-Modified: Tue, 08 Dec 2026 22:13:11 GMT
+ETag: W/"f2c-1a257b7c4d8"
+Content-Type: text/html; charset=utf-8
+Content-Length: 3884
+Date: Tue, 08 Dec 2026 22:15:27 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>URL Shortener</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 100px auto;
+            padding: 20px;
+        }
+
+        input, button {
+            box-sizing: border-box;
+            padding: 12px;
+            margin: 8px 0;
+            width: 100%;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: left;
+            overflow-wrap: anywhere;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>URL Shortener</h1>
+
+    <form id="shortenForm">
+        <label for="url">Enter a URL:</label>
+
+        <input
+            type="url"
+            id="url"
+            placeholder="https://example.com"
+            required
+        >
+
+        <button type="submit">Shorten URL</button>
+    </form>
+
+    <p id="status" aria-live="polite"></p>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">Original URL</th>
+                    <th scope="col">Shortened URL</th>
+                </tr>
+            </thead>
+            <tbody id="urlTableBody"></tbody>
+        </table>
+    </div>
+
+    <script>
+        const form = document.getElementById("shortenForm");
+        const status = document.getElementById("status");
+        const urlTableBody = document.getElementById("urlTableBody");
+
+        function addUrlToTable(entry) {
+            let row = Array.from(urlTableBody.rows).find(
+                (existingRow) => existingRow.dataset.originalUrl === entry.originalUrl
+            );
+
+            if (!row) {
+                row = urlTableBody.insertRow();
+                row.dataset.originalUrl = entry.originalUrl;
+                row.insertCell().textContent = entry.originalUrl;
+                row.insertCell();
+            }
+
+            const link = document.createElement("a");
+            link.href = entry.shortUrl;
+            link.textContent = entry.shortUrl;
+            row.cells[1].replaceChildren(link);
+        }
+
+        async function loadUrls() {
+            try {
+                const response = await fetch("/api/urls");
+                const entries = await response.json();
+
+                if (!response.ok) {
+                    throw new Error("Unable to load shortened URLs.");
+                }
+
+                entries.forEach(addUrlToTable);
+            } catch {
+                status.textContent = "Unable to load shortened URLs.";
+            }
+        }
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const url = document.getElementById("url").value;
+
+            try {
+                const response = await fetch("/api/shorten", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ url })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    status.textContent = data.error;
+                    return;
+                }
+
+                addUrlToTable(data);
+                status.textContent = "Short URL added to the table.";
+
+            } catch {
+                status.textContent = "Unable to connect to server.";
+            }
+        });
+
+        loadUrls();
+    </script>
+</body>
+</html>

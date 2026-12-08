@@ -1,0 +1,13 @@
+root@final1:~# curl -i -X POST http://localhost:3000/api/shorten \
+  -H 'Content-Type: application/json' \
+  -d '{"url":"not-a-url"}'
+HTTP/1.1 400 Bad Request
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 53
+ETag: W/"35-GvQuK+6QDwl1Qch/hsIJ+0HPTIY"
+Date: Tue, 08 Dec 2026 22:25:35 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"error":"Please provide a valid HTTP or HTTPS URL."}
